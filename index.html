@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoMath 3D - Juego de Motos para Multiplicar</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts para estética retro-futurista/synthwave -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Contenedor del canvas 3D -->
+    <div id="game-container"></div>
+
+    <!-- Interfaz de Usuario de Pantalla (HUD) -->
+    <div id="hud" class="hidden">
+        <div class="hud-top">
+            <div class="hud-stat" id="score-container">
+                <span class="hud-label">PUNTOS</span>
+                <span class="hud-val neon-text-blue" id="score-val">0000</span>
+            </div>
+            
+            <div class="hud-question-box" id="question-box">
+                <div class="hud-label">RESUELVE</div>
+                <div class="hud-question neon-text-yellow" id="question-text">7 x 8</div>
+            </div>
+
+            <div class="hud-stat" id="level-container">
+                <span class="hud-label">NIVEL</span>
+                <span class="hud-val neon-text-pink" id="level-val">1</span>
+            </div>
+        </div>
+
+        <div class="hud-bottom-stats">
+            <div class="hud-lives" id="lives-container">
+                <span class="heart active">♥</span>
+                <span class="heart active">♥</span>
+                <span class="heart active">♥</span>
+            </div>
+            
+            <div class="hud-speed-gauge">
+                <span class="hud-label">VELOCIDAD</span>
+                <span class="hud-val neon-text-green" id="speed-val">0 km/h</span>
+                <div class="speed-bar-bg">
+                    <div class="speed-bar" id="speed-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicador de distancia a la siguiente compuerta -->
+        <div class="distance-indicator">
+            <div class="distance-bar-fill" id="distance-bar"></div>
+        </div>
+    </div>
+
+    <!-- Menú de Inicio / Pantalla Principal -->
+    <div id="start-menu" class="overlay">
+        <div class="glass-card neon-border-purple">
+            <h1 class="game-title neon-text-pink">MOTO<span class="neon-text-blue">MATH</span> <span class="title-3d">3D</span></h1>
+            <p class="game-tagline">¡Acelera, esquiva y multiplica al límite!</p>
+            
+            <div class="instructions-card">
+                <h3>¿CÓMO JUGAR?</h3>
+                <ul>
+                    <li>Usa las flechas <span class="key">←</span> <span class="key">→</span> o las teclas <span class="key">A</span> <span class="key">D</span> para mover la moto de carril.</li>
+                    <li>Mira la multiplicación arriba y conduce hacia la compuerta con la <strong>respuesta correcta</strong>.</li>
+                    <li>Evita las compuertas incorrectas para no estrellarte.</li>
+                    <li>¡Los niveles son <strong>infinitos</strong> y aumentan de velocidad!</li>
+                </ul>
+            </div>
+
+            <div class="menu-controls">
+                <div class="level-select-container">
+                    <label for="start-level">Nivel Inicial:</label>
+                    <select id="start-level" class="neon-select">
+                        <option value="1">Nivel 1 (Tablas 1-3)</option>
+                        <option value="2">Nivel 2 (Tablas 4-5)</option>
+                        <option value="3">Nivel 3 (Tablas 6-7)</option>
+                        <option value="4">Nivel 4 (Tablas 8-9)</option>
+                        <option value="5">Nivel 5 (Tablas 10-12)</option>
+                        <option value="6">Nivel 6 (Tablas Mixtas + Rápido)</option>
+                    </select>
+                </div>
+
+                <div class="high-score-display">
+                    RÉCORD MÁXIMO: <span id="high-score-val" class="neon-text-yellow">0</span> Pts
+                </div>
+
+                <button id="btn-start" class="btn neon-btn-blue">INICIAR JUEGO</button>
+                <button id="btn-audio-toggle" class="btn btn-secondary">🔊 Sonidos: Activos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Juego Terminado -->
+    <div id="game-over" class="overlay hidden">
+        <div class="glass-card neon-border-red">
+            <h2 class="game-over-title neon-text-red">¡CHOQUE TOTAL!</h2>
+            <p class="game-tagline">Te has quedado sin vidas en la autopista matemática.</p>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-lbl">Puntos Finales</span>
+                    <span class="stat-value neon-text-blue" id="final-score">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-lbl">Nivel Alcanzado</span>
+                    <span class="stat-value neon-text-pink" id="final-level">1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-lbl">Aciertos</span>
+                    <span class="stat-value neon-text-green" id="final-correct">0</span>
+                </div>
+                <div class="stat-box font-small">
+                    <span class="stat-lbl">Último Error</span>
+                    <span class="stat-value neon-text-yellow" id="last-mistake" style="font-size: 1.5rem;">Ninguno</span>
+                </div>
+            </div>
+
+            <button id="btn-restart" class="btn neon-btn-pink">VOLVER A JUGAR</button>
+        </div>
+    </div>
+
+    <!-- Controles táctiles en pantalla para dispositivos móviles / tablets -->
+    <div id="touch-controls" class="hidden">
+        <button id="btn-left" class="touch-btn">←</button>
+        <button id="btn-right" class="touch-btn">→</button>
+    </div>
+
+    <!-- Carga de los scripts en orden de dependencia -->
+    <script src="audio.js"></script>
+    <script src="scene3d.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
